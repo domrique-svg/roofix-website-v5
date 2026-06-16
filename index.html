@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roofix — One Contractor. Every Market. Every Roof.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #5ed29c;
+    --bg: #070b0a;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── Video BG ── */
+  .video-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.60;
+    z-index: 0;
+  }
+
+  /* ── Overlays ── */
+  .overlay-left {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(to right, var(--bg) 0%, rgba(7,11,10,0.80) 22%, transparent 58%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .overlay-bottom {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(to top, var(--bg) 0%, transparent 42%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ── Grid lines ── */
+  .grid-line {
+    display: none;
+    position: fixed;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(255,255,255,0.07);
+    z-index: 2;
+    pointer-events: none;
+  }
+  @media (min-width: 768px) { .grid-line { display: block; } }
+
+  /* ── Glow ── */
+  .glow-wrap {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    pointer-events: none;
+    width: min(900px, 100vw);
+  }
+
+  /* ── LIQUID GLASS ── */
+  .glass-card {
+    background: rgba(255,255,255,0.01);
+    background-blend-mode: luminosity;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.10);
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    background: linear-gradient(
+      180deg,
+      rgba(255,255,255,0.45) 0%,
+      rgba(255,255,255,0.15) 20%,
+      transparent 40%,
+      transparent 60%,
+      rgba(255,255,255,0.15) 80%,
+      rgba(255,255,255,0.45) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    padding: 26px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-text {
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .nav-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    letter-spacing: 0.10em;
+    transition: color 0.2s;
+    display: none;
+  }
+  .nav-link:hover { color: var(--green); }
+  @media (min-width: 768px) { .nav-link { display: inline; } }
+
+  .hamburger {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+  }
+  @media (min-width: 768px) { .hamburger { display: none; } }
+
+  /* ── MOBILE OVERLAY ── */
+  .mobile-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(7,11,10,0.97);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .mobile-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .mobile-close {
+    position: absolute;
+    top: 26px; right: 26px;
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    font-size: 28px;
+    line-height: 1;
+  }
+  .mobile-nav-link {
+    font-size: 2rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .mobile-nav-link:hover { color: var(--green); }
+
+  /* ── HERO ── */
+  main {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 140px 48px 100px;
+    max-width: 860px;
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 130px 24px 90px; }
+    header { padding: 22px 24px; }
+  }
+
+  /* ── Liquid glass floating card ── */
+  .floating-card {
+    width: 200px;
+    height: 200px;
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: translateY(-50px);
+    margin-bottom: -30px;
+  }
+
+  .card-tag {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.10em;
+  }
+  .card-headline {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .card-headline em {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: rgba(255,255,255,0.85);
+  }
+  .card-desc {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.55;
+  }
+  .card-dots { display: flex; gap: 5px; }
+  .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+
+  /* ── Hero type ── */
+  .eyebrow {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(40px, 6.5vw, 72px);
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    line-height: 1.0;
+    color: #fff;
+    margin-bottom: 24px;
+    max-width: 700px;
+  }
+  .green-dot { color: var(--green); }
+
+  .hero-desc {
+    font-size: 14px;
+    color: rgba(255,255,255,0.70);
+    line-height: 1.75;
+    max-width: 512px;
+    margin-bottom: 36px;
+  }
+
+  /* ── CTA buttons ── */
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 9999px;
+    background: var(--green);
+    color: var(--bg);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 28px rgba(94,210,156,0.4);
+  }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 28px;
+    border-radius: 9999px;
+    background: transparent;
+    color: rgba(255,255,255,0.70);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.18);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover {
+    border-color: rgba(94,210,156,0.5);
+    color: var(--green);
+  }
+
+  /* ── Stats ── */
+  .stats-row {
+    display: flex;
+    gap: 40px;
+    margin-top: 52px;
+    flex-wrap: wrap;
+  }
+  .stat-num {
+    font-size: clamp(22px, 2.8vw, 30px);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.03em;
+  }
+  .stat-label {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.42);
+    margin-top: 3px;
+  }
+
+  /* ── Bottom tagline ── */
+  .tagline-bar {
+    position: fixed;
+    bottom: 26px;
+    left: 0; right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 48px;
+    pointer-events: none;
+  }
+  .tagline-line {
+    flex: 1;
+    max-width: 180px;
+    height: 1px;
+    background: rgba(255,255,255,0.12);
+  }
+  .tagline-text {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    white-space: nowrap;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fu1 { animation: fadeUp 0.65s 0.1s ease both; }
+  .fu2 { animation: fadeUp 0.65s 0.22s ease both; }
+  .fu3 { animation: fadeUp 0.65s 0.34s ease both; }
+  .fu4 { animation: fadeUp 0.65s 0.46s ease both; }
+  .fu5 { animation: fadeUp 0.65s 0.58s ease both; }
+
+  /* Arrow icon inline */
+  .arrow-icon {
+    width: 15px; height: 15px;
+    display: inline-block;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- Video -->
+<video class="video-bg" autoplay loop muted playsinline id="hero-video">
+  Your browser does not support HTML5 video.
+</video>
+
+<!-- Overlays -->
+<div class="overlay-left"></div>
+<div class="overlay-bottom"></div>
+
+<!-- Grid lines -->
+<div class="grid-line" style="left:25%"></div>
+<div class="grid-line" style="left:50%"></div>
+<div class="grid-line" style="left:75%"></div>
+
+<!-- Central glow -->
+<div class="glow-wrap">
+  <svg width="100%" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+    <defs>
+      <filter id="gb"><feGaussianBlur stdDeviation="25"/></filter>
+      <radialGradient id="gg" cx="50%" cy="50%" r="50%">
+        <stop offset="0%"   stop-color="#0fffa0" stop-opacity="0.28"/>
+        <stop offset="55%"  stop-color="#0a5c3a" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#0a5c3a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="450" cy="60" rx="420" ry="80" fill="url(#gg)" filter="url(#gb)"/>
+  </svg>
+</div>
+
+<!-- Header -->
+<header>
+  <a href="#" class="logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#5ed29c" fill-opacity="0.15"/>
+      <path d="M7 10L12 14L7 18" stroke="#5ed29c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M14 18H21" stroke="white" stroke-width="2" stroke-linecap="round" stroke-opacity="0.7"/>
+    </svg>
+    <span class="logo-text">Roofix</span>
+  </a>
+
+  <nav>
+    <a href="#" class="nav-link">PROJECTS</a>
+    <a href="#" class="nav-link">BLOG</a>
+    <a href="#" class="nav-link">ABOUT</a>
+    <a href="#" class="nav-link">RESUME</a>
+    <button class="hamburger" onclick="document.getElementById('mob-menu').classList.add('open')" aria-label="Open menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<!-- Mobile overlay -->
+<div class="mobile-overlay" id="mob-menu">
+  <button class="mobile-close" onclick="document.getElementById('mob-menu').classList.remove('open')" aria-label="Close menu">&#x2715;</button>
+  <a href="#" class="mobile-nav-link" onclick="document.getElementById('mob-menu').classList.remove('open')">PROJECTS</a>
+  <a href="#" class="mobile-nav-link" onclick="document.getElementById('mob-menu').classList.remove('open')">BLOG</a>
+  <a href="#" class="mobile-nav-link" onclick="document.getElementById('mob-menu').classList.remove('open')">ABOUT</a>
+  <a href="#" class="mobile-nav-link" onclick="document.getElementById('mob-menu').classList.remove('open')">RESUME</a>
+  <button class="btn-primary" style="margin-top:1rem;">
+    Get Started
+    <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </button>
+</div>
+
+<!-- Hero -->
+<main>
+
+  <!-- Liquid glass floating card -->
+  <div class="floating-card glass-card">
+    <div class="card-tag">[ 2025 ]</div>
+    <div>
+      <p class="card-headline">
+        Crew-of-Record<br/><em>Signed &amp; Certified</em>
+      </p>
+      <p class="card-desc">40+ geotagged photos. Full closeout docs. Tarp &amp; board-up within 24h.</p>
+    </div>
+    <div class="card-dots">
+      <div class="dot" style="background:#5ed29c"></div>
+      <div class="dot" style="background:rgba(255,255,255,0.25)"></div>
+      <div class="dot" style="background:rgba(255,255,255,0.25)"></div>
+    </div>
+  </div>
+
+  <!-- Eyebrow -->
+  <p class="eyebrow fu1">The Install Layer Behind America's Roofs</p>
+
+  <!-- H1 -->
+  <h1 class="fu2">
+    One Contractor.<br/>
+    Every Market.<br/>
+    <em style="font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:rgba(255,255,255,0.8);">Every Roof.</em><span class="green-dot"></span>
+  </h1>
+
+  <!-- Description -->
+  <p class="hero-desc fu3">
+    The country's largest organizations — P&amp;C carriers, federal &amp; state agencies,
+    school districts, REITs, and residential &amp; commercial solar EPCs — don't run roofs through a vendor list
+    anymore. They run them through Roofix. 1,100+ vetted crews. 48 states. One MSA. <strong style="color:rgba(255,255,255,0.9);font-weight:600;">Capacity is allocated per market.</strong>
+  </p>
+
+  <!-- CTAs -->
+  <div class="btn-row fu4">
+    <button class="btn-primary">
+      Get Started
+      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+    <button class="btn-ghost">
+      See What We Built For You
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row fu5">
+    <div>
+      <div class="stat-num">1,100+</div>
+      <div class="stat-label">Vetted Crews Nationwide</div>
+    </div>
+    <div>
+      <div class="stat-num">48</div>
+      <div class="stat-label">States Licensed &amp; Active</div>
+    </div>
+    <div>
+      <div class="stat-num">5m</div>
+      <div class="stat-label">Actionable Bid Turnaround</div>
+    </div>
+    <div>
+      <div class="stat-num">24h</div>
+      <div class="stat-label">Tarp &amp; Board-Up Window</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Bottom tagline -->
+<div class="tagline-bar">
+  <div class="tagline-line"></div>
+  <span class="tagline-text">The Install Layer Behind America's Roofs · Est. 2018</span>
+  <div class="tagline-line"></div>
+</div>
+
+<script>
+  (function() {
+    var video = document.getElementById('hero-video');
+    var src   = 'https://stream.mux.com/tLkHO1qZoaaQOUeVWo8hEBeGQfySP02EPS02BmnNFyXys.m3u8';
+
+    if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+      var hls = new Hls({ enableWorker: false });
+      hls.loadSource(src);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, function() {
+        video.play().catch(function(){});
+      });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = src;
+      video.play().catch(function(){});
+    }
+  })();
+</script>
+</body>
+</html>
